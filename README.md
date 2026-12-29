@@ -6,6 +6,8 @@
 
 ## English
 
+> **Status: Does not work on unsupervised Macs after the 90-day window (tested on macOS 15.8.5 / macOS 27.3.1).** Apple counts the 90-day deferral from the initial `.0` major release date and ignores deferral enforcement on manually installed (non-MDM/DEP) profiles. Kept here for reference only.
+
 Minimal `.mobileconfig` profile to defer major macOS upgrades for up to **90 days** using Apple's official keys (`com.apple.applicationaccess`), while keeping macOS Sequoia minor updates and security patches.
 
 ### Changes in this fork
@@ -41,6 +43,8 @@ Or manually: download `deferral-90days.mobileconfig`, double-click it, and appro
 ---
 
 ## Português (BR)
+
+> **Status: Não funciona em Macs não supervisionados após a janela de 90 dias (testado no macOS 15.8.5 / macOS 27.3.1).** A Apple conta os 90 dias a partir do lançamento da versão `.0` e ignora a restrição em perfis manuais (sem MDM/DEP). Mantido apenas para referência.
 
 Perfil `.mobileconfig` mínimo para adiar upgrades major do macOS por até **90 dias** usando as chaves oficiais da Apple (`com.apple.applicationaccess`), mantendo atualizações minor e patches de segurança do macOS Sequoia.
 
