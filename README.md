@@ -28,11 +28,21 @@ Or manually: download `deferral-90days.mobileconfig`, double-click it, and appro
 
 **System Settings → General → Device Management** → **Stay on Sequoia: Major OS Deferral (90d)** → **Remove**.
 
-### Limitations
+### Real-world findings & limitations (tested on macOS 15.8.5)
 
-- Apple caps `enforcedSoftwareUpdateMajorOSDeferredInstallDelay` at **90 days from each major release date**.
-- Reinstalling the profile does **not** extend the 90-day limit for a release already older than 90 days (it only reapplies the policy after removal or on another Mac).
+- **The 90-day cap starts from the initial major release (e.g., `27.0`), not point updates (e.g., `27.3.1`).** Once the `.0` release is older than 90 days, the major upgrade reappears even if a newer patch release just came out.
+- **Unsupervised Macs (no MDM/DEP) may ignore deferral enforcement** even when the profile is properly applied in Managed Preferences (`_manualProfile = 1`, `PayloadScope = System`).
+- Reinstalling the profile does **not** extend the 90-day limit for a release already past that window.
 - Without MDM supervision, macOS requires manual approval to install the profile.
+- Avoid workarounds that modify `MobileAssetAssetAudience` or block `gdmf.apple.com` in `/etc/hosts`, as they can also break Sequoia security updates.
+
+### Safe alternative: silence alerts and badge only
+
+Keeps Sequoia updates working and prevents unwanted notifications/red badge (does not remove the upgrade from `softwareupdate --list`; keep automatic downloads disabled in System Settings):
+
+```bash
+defaults write com.apple.SoftwareUpdate MajorOSUserNotificationDate -date "2030-12-31 23:59:59 +0000" && defaults write com.apple.SoftwareUpdate UserNotificationDate -date "2030-12-31 23:59:59 +0000" && defaults write com.apple.systempreferences AttentionPrefBundleIDs -dict-add com.apple.preferences.softwareupdate 0 && killall Dock
+```
 
 ---
 
@@ -60,8 +70,18 @@ Ou manualmente: baixe `deferral-90days.mobileconfig`, dê duplo clique e aprove 
 
 **Ajustes do Sistema → Geral → Gerenciamento de Dispositivo** → **Stay on Sequoia: Major OS Deferral (90d)** → **Remover**.
 
-### Limitações
+### Constatações e limitações reais (testado no macOS 15.8.5)
 
-- A Apple limita `enforcedSoftwareUpdateMajorOSDeferredInstallDelay` a **90 dias a partir da data de lançamento** de cada versão major.
-- Reinstalar o perfil **não** estende o prazo de 90 dias de uma versão lançada há mais de 90 dias (apenas reaplica a política se foi removido ou em outro Mac).
+- **O limite de 90 dias conta a partir do lançamento da versão major inicial (ex.: `27.0`), não dos patches (ex.: `27.3.1`).** Quando a `.0` passa de 90 dias, o upgrade volta a aparecer mesmo com um patch recente.
+- **Macs não supervisionados (sem MDM/DEP) podem ignorar o adiamento** mesmo com o perfil corretamente aplicado em `Managed Preferences` (`_manualProfile = 1`, `PayloadScope = System`).
+- Reinstalar o perfil **não** estende o prazo de 90 dias de uma versão que já passou dessa janela.
 - Sem MDM supervisionado, o macOS exige aprovação manual para instalar o perfil.
+- Evite soluções que alteram `MobileAssetAssetAudience` ou bloqueiam `gdmf.apple.com` no `/etc/hosts`, pois podem quebrar patches de segurança do Sequoia.
+
+### Alternativa segura: silenciar apenas aviso e selo vermelho
+
+Mantém os updates do Sequoia funcionando e oculta notificações/badge (não remove o upgrade do `softwareupdate --list`; mantenha o download automático desativado nos Ajustes do Sistema):
+
+```bash
+defaults write com.apple.SoftwareUpdate MajorOSUserNotificationDate -date "2030-12-31 23:59:59 +0000" && defaults write com.apple.SoftwareUpdate UserNotificationDate -date "2030-12-31 23:59:59 +0000" && defaults write com.apple.systempreferences AttentionPrefBundleIDs -dict-add com.apple.preferences.softwareupdate 0 && killall Dock
+```
