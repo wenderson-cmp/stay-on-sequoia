@@ -32,17 +32,11 @@ Or manually: download `deferral-90days.mobileconfig`, double-click it, and appro
 
 - **The 90-day cap starts from the initial major release (e.g., `27.0`), not point updates (e.g., `27.3.1`).** Once the `.0` release is older than 90 days, the major upgrade reappears even if a newer patch release just came out.
 - **Unsupervised Macs (no MDM/DEP) may ignore deferral enforcement** even when the profile is properly applied in Managed Preferences (`_manualProfile = 1`, `PayloadScope = System`).
+- **User-level `defaults write` overrides also had no effect on macOS 15.8.5** (`MajorOSUserNotificationDate`, `UserNotificationDate`, `AvailableUpdatesNotificationCountKey = 0`, and `AttentionPrefBundleIDs` for both `com.apple.preferences.softwareupdate` and `com.apple.Software-Update-Settings.extension`).
 - Reinstalling the profile does **not** extend the 90-day limit for a release already past that window.
 - Without MDM supervision, macOS requires manual approval to install the profile.
 - Avoid workarounds that modify `MobileAssetAssetAudience` or block `gdmf.apple.com` in `/etc/hosts`, as they can also break Sequoia security updates.
-
-### Safe alternative: silence alerts and badge only
-
-Keeps Sequoia updates working and prevents unwanted notifications/red badge (does not remove the upgrade from `softwareupdate --list`; keep automatic downloads disabled in System Settings):
-
-```bash
-defaults write com.apple.SoftwareUpdate MajorOSUserNotificationDate -date "2030-12-31 23:59:59 +0000" && defaults write com.apple.SoftwareUpdate UserNotificationDate -date "2030-12-31 23:59:59 +0000" && defaults write com.apple.systempreferences AttentionPrefBundleIDs -dict-add com.apple.preferences.softwareupdate 0 && killall Dock
-```
+- **What still works safely:** keep automatic downloads disabled in System Settings (`AutomaticDownload = 0`) so the major upgrade is not downloaded automatically.
 
 ---
 
@@ -74,14 +68,8 @@ Ou manualmente: baixe `deferral-90days.mobileconfig`, dê duplo clique e aprove 
 
 - **O limite de 90 dias conta a partir do lançamento da versão major inicial (ex.: `27.0`), não dos patches (ex.: `27.3.1`).** Quando a `.0` passa de 90 dias, o upgrade volta a aparecer mesmo com um patch recente.
 - **Macs não supervisionados (sem MDM/DEP) podem ignorar o adiamento** mesmo com o perfil corretamente aplicado em `Managed Preferences` (`_manualProfile = 1`, `PayloadScope = System`).
+- **Overrides de usuário via `defaults write` também não surtiram efeito no macOS 15.8.5** (`MajorOSUserNotificationDate`, `UserNotificationDate`, `AvailableUpdatesNotificationCountKey = 0` e `AttentionPrefBundleIDs` tanto para `com.apple.preferences.softwareupdate` quanto `com.apple.Software-Update-Settings.extension`).
 - Reinstalar o perfil **não** estende o prazo de 90 dias de uma versão que já passou dessa janela.
 - Sem MDM supervisionado, o macOS exige aprovação manual para instalar o perfil.
 - Evite soluções que alteram `MobileAssetAssetAudience` ou bloqueiam `gdmf.apple.com` no `/etc/hosts`, pois podem quebrar patches de segurança do Sequoia.
-
-### Alternativa segura: silenciar apenas aviso e selo vermelho
-
-Mantém os updates do Sequoia funcionando e oculta notificações/badge (não remove o upgrade do `softwareupdate --list`; mantenha o download automático desativado nos Ajustes do Sistema):
-
-```bash
-defaults write com.apple.SoftwareUpdate MajorOSUserNotificationDate -date "2030-12-31 23:59:59 +0000" && defaults write com.apple.SoftwareUpdate UserNotificationDate -date "2030-12-31 23:59:59 +0000" && defaults write com.apple.systempreferences AttentionPrefBundleIDs -dict-add com.apple.preferences.softwareupdate 0 && killall Dock
-```
+- **O que funciona com segurança:** manter o download automático desativado nos Ajustes do Sistema (`AutomaticDownload = 0`) para evitar que o upgrade major seja baixado automaticamente.
