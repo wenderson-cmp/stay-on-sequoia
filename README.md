@@ -1,63 +1,25 @@
 # Stay on Sequoia
 
-Block macOS Tahoe upgrade alerts with an auto-renewing deferral profile.
+Perfil `.mobileconfig` mínimo para adiar upgrades major do macOS por até **90 dias** usando as chaves oficiais da Apple (`com.apple.applicationaccess`), mantendo atualizações minor e patches de segurança do macOS Sequoia.
 
-Defers the macOS Tahoe major upgrade by 90 days using a configuration profile. Minor Sequoia security patches are **not** deferred.
+## Mudanças neste fork
 
-Auto-renews via LaunchAgent so you never have to think about it. When renewal is needed, it opens the profile in System Settings — you just click Install.
+- Adicionado `<key>PayloadScope</key><string>System</string>` (obrigatório para políticas de atualização).
+- UUIDs reais no `deferral-90days.mobileconfig` (pronto para instalar direto).
+- Removidos `LaunchAgent`, `renew-sequoia-deferral.sh`, `install.sh` e `uninstall.sh` (reinstalar o perfil não estende o prazo de 90 dias, pois o contador parte da data de lançamento da Apple).
 
-## Install
-
-```bash
-git clone https://github.com/bjcoombs/stay-on-sequoia.git
-cd stay-on-sequoia
-chmod +x install.sh
-./install.sh
-```
-
-System Settings will open — click on the profile and hit **Install**.
-
-Optionally add this alias to your `~/.zshrc`:
+## Como instalar
 
 ```bash
-alias notahoe='~/Library/Scripts/renew-sequoia-deferral.sh'
+open deferral-90days.mobileconfig
 ```
 
-## What it installs
+Depois aprove em **Ajustes do Sistema → Geral → Gerenciamento de Dispositivo** → **Stay on Sequoia: Major OS Deferral (90d)** → **Instalar**.
 
-| File | Purpose |
-|------|---------|
-| `~/Library/Scripts/renew-sequoia-deferral.sh` | Renewal script |
-| `~/Library/Scripts/deferral-90days.mobileconfig` | Profile template |
-| `~/Library/LaunchAgents/org.stayonsequoia.renew.plist` | Auto-renewal LaunchAgent |
+## Como remover
 
-## How it works
+**Ajustes do Sistema → Geral → Gerenciamento de Dispositivo** → **Remover**.
 
-- LaunchAgent runs at login and daily at 10am
-- Checks if the profile is older than 83 days (7-day safety buffer before the 90-day expiry)
-- If renewal is needed: opens the profile + System Settings + sends a notification
-- You click Install — done for another 83 days
-- macOS requires manual approval for profiles (no way around this without MDM)
+## Limitação
 
-## Uninstall
-
-```bash
-chmod +x uninstall.sh
-./uninstall.sh
-```
-
-Then remove the profile manually: **System Settings → General → Device Management → Remove**
-
-## Manual renewal
-
-Run anytime:
-
-```bash
-notahoe
-# or: ~/Library/Scripts/renew-sequoia-deferral.sh
-```
-
-## Credit
-
-- [robservatory.com](https://robservatory.com/block-the-upgrade-to-tahoe-alerts-and-system-settings-indicator/)
-- [travisvn/stop-tahoe-update](https://github.com/travisvn/stop-tahoe-update)
+A Apple limita `enforcedSoftwareUpdateMajorOSDeferredInstallDelay` a 90 dias a partir da data de lançamento de cada versão major. Sem MDM supervisionado, o sistema também pode exigir aprovação manual ao instalar o perfil.
